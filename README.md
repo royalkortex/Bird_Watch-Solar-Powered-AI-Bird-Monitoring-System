@@ -41,6 +41,45 @@ This repository contains the complete first public release:
 
 ![Birdwatch inside](docs/images/birdwatch-inside.png)
 
+## 🖥️ Web Interface
+
+Birdwatch includes a responsive web interface for monitoring bird activity,
+reviewing detections, exploring identified species and monitoring the health
+of your Birdwatch devices.
+
+### Dashboard
+
+The dashboard provides an overview of recent bird activity, identified species,
+visits and system status.
+
+![Birdwatch Dashboard](docs/images/screenshots/dashboard.png)
+
+### Archive & Species Collection
+
+Browse captured photos and explore the species identified by Birdwatch.
+
+<p align="center">
+  <img src="docs/images/screenshots/archive.png" alt="Birdwatch Archive" width="49%">
+  <img src="docs/images/screenshots/species.png" alt="Birdwatch Species Collection" width="49%">
+</p>
+
+### Energy & Device Monitoring
+
+Monitor battery voltage, charging and discharging behaviour, Wi-Fi signal,
+device status and other telemetry.
+
+<p align="center">
+  <img src="docs/images/screenshots/energy.png" alt="Birdwatch Energy Monitoring" width="49%">
+  <img src="docs/images/screenshots/devices.png" alt="Birdwatch Device Monitoring" width="49%">
+</p>
+
+### Settings
+
+Birdwatch can be configured directly from the web interface, including AI
+models, detection thresholds, storage, weather integration and Home Assistant.
+
+![Birdwatch Settings](docs/images/screenshots/settings.png)
+
 ## Hardware
 
 ### Bill of materials
