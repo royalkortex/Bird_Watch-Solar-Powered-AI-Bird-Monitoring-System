@@ -1,0 +1,32 @@
+# Birdwatch-only Compose example for an existing PostgreSQL server.
+# PostgreSQL is NOT created, removed or modified by this file.
+#
+# Use this variant whenever you already operate PostgreSQL. The database may be
+# reached by IP address, DNS hostname, or a Docker network alias that resolves
+# from the Birdwatch container.
+
+services:
+  birdwatch:
+    build: ./server
+    container_name: birdwatch
+    ports:
+      - "5555:5555"
+    volumes:
+      - birdwatch_config:/config
+      - birdwatch_storage:/storage
+      - birdwatch_model_cache:/root/.cache
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      BIRDWATCH_CONFIG: /config/birdwatch.json
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-change-this-for-your-installation}
+      BIRDWATCH_DB_HOST: ${BIRDWATCH_DB_HOST}
+      BIRDWATCH_DB_PORT: ${BIRDWATCH_DB_PORT:-5432}
+      BIRDWATCH_DB_NAME: ${BIRDWATCH_DB_NAME:-birdwatch}
+      BIRDWATCH_DB_USER: ${BIRDWATCH_DB_USER:-postgres}
+      BIRDWATCH_DB_PASSWORD: ${BIRDWATCH_DB_PASSWORD}
+    restart: unless-stopped
+
+volumes:
+  birdwatch_config:
+  birdwatch_storage:
+  birdwatch_model_cache:

@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: birdwatch-postgres
+    environment:
+      POSTGRES_DB: ${BIRDWATCH_DB_NAME:-birdwatch}
+      POSTGRES_USER: ${BIRDWATCH_DB_USER:-birdwatch}
+      POSTGRES_PASSWORD: ${BIRDWATCH_DB_PASSWORD:-birdwatch-change-me}
+    volumes:
+      - birdwatch_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BIRDWATCH_DB_USER:-birdwatch} -d ${BIRDWATCH_DB_NAME:-birdwatch}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  birdwatch:
+    build: ./server
+    container_name: birdwatch
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5555:5555"
+    volumes:
+      - birdwatch_config:/config
+      - birdwatch_storage:/storage
+      - birdwatch_model_cache:/root/.cache
+    environment:
+      TZ: ${TZ:-Europe/Amsterdam}
+      BIRDWATCH_CONFIG: /config/birdwatch.json
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:-change-this-for-your-installation}
+      BIRDWATCH_DB_HOST: postgres
+      BIRDWATCH_DB_PORT: 5432
+      BIRDWATCH_DB_NAME: ${BIRDWATCH_DB_NAME:-birdwatch}
+      BIRDWATCH_DB_USER: ${BIRDWATCH_DB_USER:-birdwatch}
+      BIRDWATCH_DB_PASSWORD: ${BIRDWATCH_DB_PASSWORD:-birdwatch-change-me}
+    restart: unless-stopped
+
+volumes:
+  birdwatch_postgres:
+  birdwatch_config:
+  birdwatch_storage:
+  birdwatch_model_cache:

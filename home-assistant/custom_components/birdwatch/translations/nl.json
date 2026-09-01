@@ -1,0 +1,96 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Birdwatch",
+        "description": "Enter the Birdwatch server URL and the API key shown under Birdwatch Settings \u2192 Home Assistant Integration.",
+        "data": {
+          "url": "Birdwatch server URL",
+          "api_key": "API key"
+        },
+        "data_description": {
+          "url": "For example: http://192.168.1.10:5555",
+          "api_key": "The Home Assistant API key configured in Birdwatch."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to Birdwatch",
+      "invalid_auth": "Invalid API key or Home Assistant API is disabled"
+    },
+    "abort": {
+      "already_configured": "Birdwatch is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "battery_current": {
+        "name": "Battery current"
+      },
+      "battery_power": {
+        "name": "Battery power"
+      },
+      "charge_state": {
+        "name": "Charge state"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal"
+      },
+      "esp_temperature": {
+        "name": "ESP temperature"
+      },
+      "power_mode": {
+        "name": "Power mode"
+      },
+      "last_seen": {
+        "name": "Last seen"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "wake_reason": {
+        "name": "Wake reason"
+      },
+      "visits_today": {
+        "name": "Visits today"
+      },
+      "photos_today": {
+        "name": "Photos today"
+      },
+      "bird_photos_today": {
+        "name": "Bird photos today"
+      },
+      "species_today": {
+        "name": "Species today"
+      },
+      "last_species": {
+        "name": "Last species"
+      },
+      "last_confidence": {
+        "name": "Last confidence"
+      },
+      "last_bird_seen": {
+        "name": "Last bird seen"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "survival_mode": {
+        "name": "Survival mode"
+      }
+    },
+    "camera": {
+      "latest_photo": {
+        "name": "Latest photo"
+      }
+    }
+  }
+}

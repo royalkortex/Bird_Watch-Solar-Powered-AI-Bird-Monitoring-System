@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08110d">
+<title>{{ settings.web.title }}</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <div id="bwLightbox" class="bw-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="bw-lightbox-dialog">
+      <div class="bw-lightbox-stage">
+        <img id="bwLightboxImage" class="bw-lightbox-image" src="" alt="">
+        <button type="button" class="bw-lightbox-close" aria-label="Close photo viewer">×</button>
+        <button type="button" class="bw-lightbox-nav bw-lightbox-prev" aria-label="Previous photo">‹</button>
+        <button type="button" class="bw-lightbox-nav bw-lightbox-next" aria-label="Next photo">›</button>
+      </div>
+      <div class="bw-lightbox-info">
+        <div>
+          <div id="bwLightboxTitle" class="bw-lightbox-title"></div>
+          <div id="bwLightboxMeta" class="bw-lightbox-meta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#07100c;--bg2:#0b1510;--surface:#0e1913;--surface-2:#122019;--surface-3:#17271f;
+  --line:rgba(221,255,231,.10);--line-strong:rgba(221,255,231,.17);
+  --text:#edf7ef;--muted:#8ea397;--soft:#b8c9bf;--accent:#8ce99a;--accent-2:#b7f7c2;
+  --success:#8ce99a;--warning:#ffd166;--danger:#ff8585;--info:#8fd3ff;
+  --shadow:0 16px 50px rgba(0,0,0,.22);--radius:18px;--radius-sm:12px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#060d09 0%,#09120d 40%,#07100c 100%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+.shell{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);background:rgba(7,16,12,.92);backdrop-filter:blur(16px);display:flex;flex-direction:column;z-index:10}
+.brand{padding:4px 8px 20px}.brand-mark{display:flex;align-items:center;gap:11px}.brand-logo{width:50px;height:50px;border-radius:50%;display:block;object-fit:cover;border:1px solid var(--line-strong);box-shadow:0 7px 22px rgba(0,0,0,.28)}.brand-title{font-weight:740;letter-spacing:-.02em;font-size:18px}.brand-sub{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.12em}
+.nav{display:flex;flex-direction:column;gap:5px}.nav a{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;color:var(--soft);font-size:14px;border:1px solid transparent;transition:.18s ease}.nav a:hover{color:var(--text);background:rgba(255,255,255,.035)}.nav a.active{color:#dfffe5;background:rgba(140,233,154,.09);border-color:rgba(140,233,154,.17)}.nav-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45}.nav a.active .nav-dot{opacity:1;box-shadow:0 0 12px rgba(140,233,154,.55)}
+.sidebar-bottom{margin-top:auto;padding-top:18px}.analyzer-mini{padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}.mini-label{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}.mini-value{margin-top:7px;font-size:13px;font-weight:650}.mini-help{margin-top:3px;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.main{min-width:0;padding:24px 28px 34px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.page-heading h1{margin:0;font-size:28px;letter-spacing:-.035em}.page-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.control{display:flex;flex-direction:column;gap:5px}.control label{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+input,select{border:1px solid var(--line);background:#0b1510;color:var(--text);border-radius:10px;padding:10px 11px;outline:none;min-width:150px;transition:.15s ease}input:focus,select:focus{border-color:rgba(140,233,154,.42);box-shadow:0 0 0 3px rgba(140,233,154,.07)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(140,233,154,.25);background:rgba(140,233,154,.10);color:var(--text);border-radius:10px;padding:10px 13px;cursor:pointer;transition:.15s ease}.btn:hover,button:hover{background:rgba(140,233,154,.15);border-color:rgba(140,233,154,.38)}.btn.secondary{background:rgba(255,255,255,.035);border-color:var(--line)}
+.flash,.db-error{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;border:1px solid}.survival-alert{border-radius:14px;padding:14px 16px;margin-bottom:18px;border:1px solid rgba(255,209,102,.30);background:linear-gradient(180deg,rgba(255,209,102,.12),rgba(255,209,102,.065));box-shadow:0 10px 28px rgba(0,0,0,.16)}.survival-alert strong{display:block;color:var(--warning);font-size:14px;margin-bottom:5px}.survival-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}.status-dot.online{background:var(--success);box-shadow:0 0 10px rgba(140,233,154,.5)}.status-dot.offline{background:var(--danger)}.flash.success{background:rgba(140,233,154,.07);border-color:rgba(140,233,154,.20)}.flash.error,.db-error{background:rgba(255,133,133,.07);border-color:rgba(255,133,133,.22)}.db-error strong{display:block;margin-bottom:4px}
+.grid{display:grid;gap:14px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:linear-gradient(180deg,rgba(18,32,25,.92),rgba(13,24,18,.94));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.card-pad{padding:17px}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}.card-title{margin:0;font-size:15px;font-weight:690;letter-spacing:-.01em}.card-kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.stat{padding:16px}.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.stat-value{font-size:25px;font-weight:720;letter-spacing:-.035em;margin-top:7px}.stat-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.list{display:flex;flex-direction:column}.list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border-bottom:0}.list-main{min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.list-side{font-size:12px;color:var(--muted)}
+.section{margin-top:22px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}.section-head h2{margin:0;font-size:16px;letter-spacing:-.015em}.section-head p{margin:0;color:var(--muted);font-size:12px}
+.photo-card{overflow:hidden}.photo-card img{width:100%;height:205px;object-fit:cover;display:block;background:#050b08}.photo-content{padding:13px}.photo-title{font-size:14px;font-weight:680;margin:0 0 7px}.meta{display:flex;flex-wrap:wrap;gap:7px;font-size:11px;color:var(--muted)}.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.035);border:1px solid var(--line);font-size:10px;color:var(--soft)}.chip.yes{color:var(--success);background:rgba(140,233,154,.07);border-color:rgba(140,233,154,.16)}.chip.no{color:var(--muted)}.chip.warn{color:var(--warning);background:rgba(255,209,102,.07);border-color:rgba(255,209,102,.16)}
+.chart-wrap{height:300px;padding:12px 8px 6px}.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.archive-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.results-note{font-size:11px;color:var(--muted);margin-left:auto;padding-bottom:10px}.archive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.archive-item{display:grid;grid-template-columns:220px minmax(0,1fr);overflow:hidden}.archive-item img{width:220px;height:100%;min-height:190px;object-fit:cover;background:#050b08}.archive-info{padding:15px;min-width:0}.archive-info h3{margin:0 0 10px;font-size:16px}.kv{display:grid;grid-template-columns:110px 1fr;gap:7px 12px;font-size:11px}.kv dt{color:var(--muted)}.kv dd{margin:0;color:var(--soft);min-width:0;overflow-wrap:anywhere}.note{margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--line)}.badge.ok{color:var(--success);background:rgba(140,233,154,.07);border-color:rgba(140,233,154,.18)}.badge.warn{color:var(--warning);background:rgba(255,209,102,.07);border-color:rgba(255,209,102,.18)}.badge.offline{color:var(--danger);background:rgba(255,133,133,.07);border-color:rgba(255,133,133,.18)}
+.device-card .device-name{font-size:17px;font-weight:700}.device-id{font-size:10px;color:var(--muted);margin-top:2px}.device-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}.device-stat{padding:11px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025)}.device-stat .v{font-size:16px;font-weight:680;margin-top:4px}.device-stat .l{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.settings-card{padding:17px}.settings-card h2{margin:0 0 4px;font-size:16px}.settings-card>p{margin:0 0 15px;color:var(--muted);font-size:11px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.form-grid .full{grid-column:1/-1}.settings-card input,.settings-card select{width:100%;min-width:0}.toggle-row{display:flex;align-items:flex-start;gap:10px;padding:11px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}.toggle-row input{width:auto;min-width:0;margin:2px 0 0}.toggle-title{font-size:12px;font-weight:650}.toggle-help{font-size:10px;color:var(--muted);line-height:1.45;margin-top:3px}.settings-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.pagination{display:flex;justify-content:center;gap:6px;margin-top:18px}.pagination a{min-width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);font-size:11px;color:var(--muted)}.pagination a.current{color:var(--text);background:rgba(140,233,154,.09);border-color:rgba(140,233,154,.20)}
+footer{margin-top:28px;color:var(--muted);font-size:10px;text-align:right}
+@media(max-width:1200px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}.archive-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:14px}.brand{padding-bottom:12px}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.sidebar-bottom{display:none}.main{padding:18px}.topbar{align-items:flex-start;flex-direction:column}.filters{justify-content:flex-start}.settings-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+@media(max-width:620px){.nav{grid-template-columns:repeat(2,1fr)}.archive-item{grid-template-columns:1fr}.archive-item img{width:100%;height:230px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.main{padding:14px}.page-heading h1{font-size:24px}.filters,.archive-toolbar{width:100%}.control{flex:1}.control input,.control select{width:100%;min-width:0}.results-note{margin-left:0;width:100%;padding-bottom:0}}
+
+.bw-feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:0}
+.bw-feature-stat{padding:16px}.bw-feature-stat b{display:block;font-size:21px;margin-top:5px}
+.bw-mini{font-size:12px;color:var(--muted)}
+.bw-achievement{display:inline-flex;padding:7px 10px;border:1px solid rgba(201,151,75,.35);border-radius:999px;margin:4px;background:rgba(201,151,75,.08);color:#e9c98e}
+.bw-heat{display:grid;grid-template-columns:38px repeat(24,16px);gap:2px;align-items:center;font-size:9px}
+.bw-heatcell{height:15px;border-radius:3px;background:rgba(140,233,154,var(--heat))}
+.bw-collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.bw-species-card img,.bw-highlight img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+.bw-copper{border-color:rgba(201,151,75,.35);box-shadow:inset 0 0 0 1px rgba(201,151,75,.06)}
+@media(max-width:1000px){.bw-feature-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* Layout normalization */
+.main > .grid,
+.main > .card,
+.main > form,
+.main > .section,
+.main > .survival-alert,
+.main > .flash,
+.main > .db-error{width:100%}
+.grid{align-items:stretch}
+.grid>.card{height:100%}
+.section{margin-top:24px}
+.section:first-child{margin-top:0}
+.bw-feature-grid{align-items:stretch}
+.bw-feature-grid>.card{height:100%;min-height:96px}
+.settings-grid{align-items:start}
+.settings-card{height:auto}
+.archive-grid{align-items:stretch}
+.archive-item{height:100%}
+.device-card{height:100%}
+.chart-wrap{min-width:0}
+@media(max-width:1350px){
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+  .grid-2,.grid-3,.grid-4,.settings-grid,.archive-grid{grid-template-columns:1fr}
+  .archive-item{grid-template-columns:1fr}
+  .archive-item img{width:100%;height:240px;min-height:0}
+}
+
+
+/* Visual alignment */
+.bw-collection{margin-bottom:28px;align-items:stretch}
+.bw-species-card{height:auto!important;min-height:300px;overflow:hidden}
+.bw-species-card img{display:block}
+.bw-species-followup{clear:both;margin-top:28px!important}
+.bw-settings-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.bw-settings-column{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bw-settings-column>.settings-card{margin:0;width:100%;height:auto}
+.help{font-size:10px;color:var(--muted);line-height:1.45;margin-top:3px}
+@media(max-width:980px){.bw-settings-grid{grid-template-columns:1fr}}
+
+\n/* Global photo lightbox */
+
+.bw-photo-open{cursor:zoom-in;transition:transform .18s ease,filter .18s ease}
+.bw-photo-open:hover{filter:brightness(1.06)}
+.bw-photo-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.bw-photo-trigger{display:block;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;width:100%;cursor:zoom-in}
+button.bw-photo-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.archive-photo-button{display:block;width:220px;height:100%;min-height:190px;padding:0;border:0;background:#050b08;cursor:zoom-in;overflow:hidden}
+.archive-photo-button:hover img{transform:scale(1.025);filter:brightness(1.06)}
+.archive-photo-button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.archive-photo-button img{width:100%!important;height:100%!important;min-height:190px;object-fit:cover;transition:transform .18s ease,filter .18s ease}
+.bw-lightbox{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(2,8,5,.92);backdrop-filter:blur(8px)}
+.bw-lightbox.open{display:flex}.bw-lightbox-dialog{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;width:min(1400px,96vw);height:min(900px,92vh);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#07100c;box-shadow:0 28px 90px rgba(0,0,0,.58)}
+.bw-lightbox-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:18px;background:#030805}
+.bw-lightbox-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px}
+.bw-lightbox-info{display:flex;align-items:center;gap:16px;padding:14px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.bw-lightbox-title{font-size:16px;font-weight:750;color:var(--text)}.bw-lightbox-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.bw-lightbox-close,.bw-lightbox-nav{position:absolute;z-index:2;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(7,16,12,.78);color:var(--text);box-shadow:0 4px 20px rgba(0,0,0,.3);cursor:pointer}
+.bw-lightbox-close{top:14px;right:14px;width:42px;height:42px;border-radius:50%;font-size:25px;line-height:1}
+.bw-lightbox-nav{top:50%;transform:translateY(-50%);width:48px;height:64px;border-radius:14px;font-size:30px}.bw-lightbox-prev{left:14px}.bw-lightbox-next{right:14px}
+.bw-lightbox-close:hover,.bw-lightbox-nav:hover{background:rgba(24,50,36,.95)}
+body.bw-lightbox-open{overflow:hidden}
+@media(max-width:850px){.archive-photo-button{width:100%;height:240px;min-height:0}.archive-photo-button img{min-height:0}.bw-lightbox{padding:10px}.bw-lightbox-dialog{width:100%;height:94vh}.bw-lightbox-stage{padding:8px}.bw-lightbox-nav{width:40px;height:54px}.bw-lightbox-prev{left:7px}.bw-lightbox-next{right:7px}.bw-lightbox-info{padding:11px 13px}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><img class="brand-logo" src="{{ url_for('static', filename='birdwatch-logo.png') }}" alt="Birdwatch logo"><div><div class="brand-title">Birdwatch</div><div class="brand-sub">Control Center</div></div></div>
+    </div>
+    {% set common='device=' ~ selected_device ~ '&month=' ~ selected_month %}
+    <nav class="nav">
+      {% for key,label in [('dashboard','Dashboard'),('archive','Archive'),('scoreboard','Species'),('energy','Energy'),('devices','Devices'),('settings','Settings')] %}
+        <a class="{{ 'active' if selected_page==key else '' }}" href="/?page={{key}}&{{common}}"><span class="nav-dot"></span>{{label}}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="analyzer-mini">
+        <div class="mini-label">Analyzer</div>
+        <div class="mini-value">{{ analyzer_status.state|replace('_',' ')|title }}</div>
+        <div class="mini-help">{{ analyzer_status.species_model or 'Model not loaded yet' }}</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% with msgs=get_flashed_messages(with_categories=true) %}
+      {% for cat,msg in msgs %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}
+    {% endwith %}
+    {% if db_error %}
+      <div class="db-error"><strong>Database unavailable</strong><div>{{db_error}}</div><div style="margin-top:9px"><a class="btn secondary" href="/?page=settings">Open database settings</a></div></div>
+    {% endif %}
+
+    <div class="topbar">
+      <div class="page-heading">
+        <h1>{% if selected_page=='dashboard' %}Dashboard{% elif selected_page=='archive' %}Archive{% elif selected_page=='scoreboard' %}Species{% elif selected_page=='energy' %}Energy{% elif selected_page=='devices' %}Devices{% else %}Settings{% endif %}</h1>
+        <p>{{ settings.web.title }} · Birdwatch {{ app_version }}</p>
+      </div>
+      {% if selected_page != 'settings' %}
+      <form class="filters" method="get" action="/">
+        <input type="hidden" name="page" value="{{selected_page}}">
+        {% if selected_page != 'archive' %}<div class="control"><label>Device</label><select name="device" onchange="this.form.submit()"><option value="all">{{ 'Select device' if selected_page=='energy' else 'All devices' }}</option>{% for d in devices %}<option value="{{d.device_id}}" {{'selected' if selected_device==d.device_id else ''}}>{{d.display_name}}</option>{% endfor %}</select></div>{% else %}<input type="hidden" name="device" value="{{selected_device}}">{% endif %}
+        <div class="control"><label>Period</label><select name="month" onchange="this.form.submit()"><option value="180d" {{'selected' if selected_month=='180d' else ''}}>Last {{settings.web.history_days}} days</option>{% for m in month_options %}<option value="{{m}}" {{'selected' if selected_month==m else ''}}>{{m}}</option>{% endfor %}</select></div>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if selected_page=='dashboard' %}
+      {% set total_birds = scoreboard|sum(attribute='total') if scoreboard else 0 %}
+      {% set selected_status = (statuses|selectattr('device_id','equalto',selected_device)|list|first) if selected_device!='all' else none %}
+      {% set survival_devices = (statuses|selectattr('is_survival','equalto',true)|list) if selected_device=='all' else (statuses|selectattr('device_id','equalto',selected_device)|selectattr('is_survival','equalto',true)|list) %}
+      {% if survival_devices %}<div class="survival-alert"><strong>⚠ Survival Mode active</strong><div>{{survival_devices|length}} Birdwatch unit{{'' if survival_devices|length==1 else 's'}} {{'is' if survival_devices|length==1 else 'are'}} currently protecting the battery. Bird detection is temporarily disabled on {{'this device' if survival_devices|length==1 else 'these devices'}}.</div><div class="survival-list">{% for s in survival_devices %}<span class="chip warn">{{s.display_name}} · {{s.battery_voltage}} · {{s.battery_percent}}</span>{% endfor %}</div></div>{% endif %}
+
+      {% if insights.today %}
+      <div class="bw-feature-grid">
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Visits today</span><b>{{insights.today.visits}}</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Species today</span><b>{{insights.today.species}}</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Photos today</span><b>{{insights.today.photos}}</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Most active today</span><b>{{insights.today.top}}</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Busiest hour</span><b>{{insights.today.busiest}}</b></div>
+      </div>
+      <div class="section grid grid-3">
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Milestones</div><h2 class="card-title">Records & achievements</h2></div></div>
+          <span class="bw-achievement">🐦 {{insights.visit_count}} visits</span><span class="bw-achievement">🪶 {{insights.collection|length}} species</span>
+          <span class="bw-achievement">🌅 {{insights.records.earliest}}</span><span class="bw-achievement">🌙 {{insights.records.latest}}</span>
+          <span class="bw-achievement">🏆 {{insights.records.top_species}}</span>
+        </div>
+        <div class="card card-pad"><div class="card-kicker">Camera health</div><h2 class="card-title">{{insights.camera_health.state}}</h2><p class="bw-mini">{{insights.camera_health.detail}}</p></div>
+        <div class="card card-pad"><div class="card-kicker">Storage</div><h2 class="card-title">{{insights.storage.photos}} photos · {{'%.2f'|format(insights.storage.gb)}} GB</h2><p class="bw-mini">{{insights.storage.cleanup_candidates}} item(s) currently match the configured retention rules.</p></div>
+      </div>
+      {% endif %}
+      <div class="section grid grid-4">
+        <div class="card stat"><div class="stat-label">Identified birds</div><div class="stat-value">{{total_birds}}</div><div class="stat-sub">Within the selected device scope</div></div>
+        <div class="card stat"><div class="stat-label">Species observed</div><div class="stat-value">{{scoreboard|length}}</div><div class="stat-sub">Unique identified species</div></div>
+        <div class="card stat"><div class="stat-label">Latest new species</div><div class="stat-value" style="font-size:18px">{{newest_species.species if newest_species else '—'}}</div><div class="stat-sub">{{newest_species.created_at_fmt if newest_species else 'No species recorded yet'}}</div></div>
+        <div class="card stat"><div class="stat-label">{% if selected_status %}Battery{% else %}Devices{% endif %}</div><div class="stat-value">{% if selected_status %}{{selected_status.battery_percent}}{% else %}{{devices|length}}{% endif %}</div><div class="stat-sub">{% if selected_status %}{{selected_status.charge_state|title}} · {{selected_status.battery_voltage}}{% else %}Registered Birdwatch units{% endif %}</div></div>
+      </div>
+
+      <div class="section grid grid-3">
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Ranking</div><h2 class="card-title">Most observed</h2></div></div><div class="list">{% for r in scoreboard[:6] %}<div class="list-row"><span class="list-main">{{r.species}}</span><span class="list-side">{{r.total}}</span></div>{% else %}<div class="empty">No identified birds yet.</div>{% endfor %}</div></div>
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Discovery</div><h2 class="card-title">Newest species</h2></div></div>{% if newest_species %}<div class="photo-card"><img class="bw-photo-open" tabindex="0" role="button" data-bw-photo
+  data-photo-url="{{newest_species.image_url}}"
+  data-photo-title="{{newest_species.species|e}}"
+  data-photo-meta="{{(newest_species.device_id ~ ' · ' ~ newest_species.created_at_fmt ~ ' · ' ~ newest_species.confidence_fmt)|e}}"
+  src="{{newest_species.image_url}}" style="border-radius:12px;height:190px" alt="{{newest_species.species|e}}"><div class="photo-content" style="padding-left:0;padding-right:0;padding-bottom:0"><div class="photo-title">{{newest_species.species}}</div><div class="meta"><span>{{newest_species.confidence_fmt}}</span><span>{{newest_species.created_at_fmt}}</span></div></div></div>{% else %}<div class="empty">No new species recorded yet.</div>{% endif %}</div>
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Low frequency</div><h2 class="card-title">Rarest observations</h2></div></div><div class="list">{% for r in rarest[:6] %}<div class="list-row"><span class="list-main">{{r.species}}</span><span class="list-side">{{r.total}}</span></div>{% else %}<div class="empty">No identified birds yet.</div>{% endfor %}</div></div>
+      </div>
+
+      <div class="section"><div class="section-head"><h2>Latest identified birds</h2><p>Most recent successful species classifications</p></div><div class="grid grid-4">{% for p in newest4 %}<article class="card photo-card"><img class="bw-photo-open" tabindex="0" role="button" data-bw-photo
+  data-photo-url="{{p.image_url}}" data-photo-title="{{p.species|e}}"
+  data-photo-meta="{{(p.device_id ~ ' · ' ~ p.created_at_fmt ~ ' · ' ~ p.confidence_fmt)|e}}"
+  src="{{p.image_url}}" alt="{{p.species|e}}"><div class="photo-content"><div class="photo-title">{{p.species}}</div><div class="meta"><span class="chip">{{p.device_id}}</span><span class="chip">{{p.confidence_fmt}}</span><span class="chip">{{p.created_at_fmt}}</span></div></div></article>{% else %}<div class="card empty">No identified birds yet.</div>{% endfor %}</div></div>
+      <div class="section"><div class="section-head"><h2>Detection activity</h2><p>Daily activity for the selected period</p></div><div class="card chart-wrap"><canvas id="dailyChart"></canvas></div></div>
+
+      <div class="section"><div class="section-head"><h2>Today's highlights</h2><p>Best image from recent distinct visits</p></div>
+        <div class="grid grid-4">{% for p in insights.highlights[:8] %}<article class="card photo-card bw-highlight"><img class="bw-photo-open" tabindex="0" role="button" data-bw-photo
+  data-photo-url="{{p.image_url}}" data-photo-title="{{(p.species or 'Birdwatch photo')|e}}"
+  data-photo-meta="{{(p.device_id ~ ' · ' ~ p.created_at_fmt ~ ' · ' ~ p.confidence_fmt)|e}}"
+  src="{{p.image_url}}" alt="{{(p.species or 'Birdwatch photo')|e}}"><div class="photo-content"><div class="photo-title">{{p.species or 'unknown'}}</div><div class="meta"><span class="chip">{{p.device_id}}</span><span class="chip">{{p.confidence_fmt}}</span></div></div></article>{% else %}<div class="card empty">No highlights yet.</div>{% endfor %}</div>
+      </div>
+      <div class="section"><div class="section-head"><h2>Activity heatmap</h2><p>Visits by weekday and hour</p></div><div class="card card-pad" style="overflow:auto"><div class="bw-heat">
+        <span></span>{% for h in range(24) %}<span>{{'%02d'|format(h)}}</span>{% endfor %}
+        {% for d,vals in insights.heat.items() %}<b>{{d}}</b>{% for v in vals %}<span class="bw-heatcell" style="--heat:{{0.06+(0.88*v/(insights.maxheat or 1))}}"></span>{% endfor %}{% endfor %}
+      </div></div></div>
+      <div class="section grid grid-2">
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Species × time</div><h2 class="card-title">Favourite visiting hours</h2></div></div><div class="list">{% for x in insights.species_time %}<div class="list-row"><span class="list-main">{{x.species}}</span><span class="list-side">{{x.label}} · {{x.visits}} visits</span></div>{% else %}<div class="empty">Not enough visit data yet.</div>{% endfor %}</div></div>
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Weather</div><h2 class="card-title">Activity by conditions</h2></div></div>
+          {% if insights.weather.enabled %}<div class="bw-mini" style="margin-bottom:8px">{{insights.weather.location}}</div><div class="list">{% for x in insights.weather_summary %}<div class="list-row"><span class="list-main">{{x.label}}</span><span class="list-side">{{x.visits}} visits</span></div>{% endfor %}</div>{% else %}<div class="empty">{{insights.weather.message}}</div>{% endif %}
+        </div>
+      </div>
+      {% if selected_device=='all' %}
+      <div class="section"><div class="section-head"><h2>Birdwatch comparison</h2><p>Compare registered units in the selected period</p></div><div class="card card-pad"><div class="list">{% for x in insights.device_compare %}<div class="list-row"><span class="list-main">{{x.device_id}}</span><span class="list-side">{{x.bird_photos}} bird photos · {{x.species}} species</span></div>{% else %}<div class="empty">No comparison data yet.</div>{% endfor %}</div></div></div>
+      {% endif %}
+      <div class="section"><div class="section-head"><h2>AI Review Queue</h2><p>Low-confidence detections worth checking</p></div><div class="archive-grid">{% for p in insights.review[:8] %}<article class="card archive-item"><img class="bw-photo-open" tabindex="0" role="button" data-bw-photo
+  data-photo-url="{{p.image_url}}"
+  data-photo-title="{{(p.species if p.species else ('No bird' if p.is_bird is sameas false else 'Awaiting analysis'))|e}}"
+  data-photo-meta="{{(p.device_id ~ ' · ' ~ p.created_at_fmt ~ ' · ' ~ p.confidence_fmt)|e}}"
+  src="{{p.image_url}}" alt="{{(p.species or 'Birdwatch photo')|e}}"><div class="archive-info"><h3>{{p.species or 'unknown'}}</h3><div class="meta"><span class="chip">{{p.confidence_fmt}}</span><span class="chip">{{p.device_id}}</span></div></div></article>{% else %}<div class="card empty">No low-confidence detections.</div>{% endfor %}</div></div>
+
+    {% elif selected_page=='archive' %}
+      <form class="archive-toolbar" method="get">
+        <input type="hidden" name="page" value="archive"><input type="hidden" name="month" value="{{selected_month}}">
+        <div class="control"><label>Birdwatch</label><select name="device"><option value="all" {{'selected' if selected_device=='all' else ''}}>All devices</option>{% for d in devices %}<option value="{{d.device_id}}" {{'selected' if selected_device==d.device_id else ''}}>{{d.display_name}}</option>{% endfor %}</select></div>
+        <div class="control"><label>Bird</label><select name="bird"><option value="all" {{'selected' if bird_filter=='all' else ''}}>All</option><option value="true" {{'selected' if bird_filter=='true' else ''}}>Yes</option><option value="false" {{'selected' if bird_filter=='false' else ''}}>No</option></select></div>
+        <div class="control"><label>Species</label><select name="species"><option value="">All species</option>{% for s in species_options %}<option value="{{s}}" {{'selected' if species_filter==s else ''}}>{{s}}</option>{% endfor %}</select></div>
+        <button type="submit">Apply filters</button><a class="btn secondary" href="/?page=archive&device={{selected_device}}&month={{selected_month}}">Reset</a>
+        <div class="results-note">{{total_rows}} result{{'' if total_rows==1 else 's'}}</div>
+      </form>
+      <div class="archive-grid">
+        {% for p in photos %}
+          <article class="card archive-item">
+            <button type="button" class="archive-photo-button bw-photo-trigger" aria-label="Open photo" data-bw-photo
+  data-photo-url="{{p.image_url}}"
+  data-photo-title="{{(p.species if p.species else ('No bird' if p.is_bird is sameas false else 'Awaiting analysis'))|e}}"
+  data-photo-meta="{{(p.device_id ~ ' · ' ~ p.created_at_fmt ~ ' · ' ~ p.confidence_fmt)|e}}">
+  <img src="{{p.image_url}}" loading="lazy" alt="{{p.species or 'Birdwatch photo'}}">
+</button>
+            <div class="archive-info">
+              <div class="meta" style="margin-bottom:7px"><span class="chip {{'yes' if p.is_bird is sameas true else 'no'}}">Bird: {{'Yes' if p.is_bird is sameas true else ('No' if p.is_bird is sameas false else 'Pending')}}</span><span class="chip">{{p.analysis_status|title}}</span></div>
+              <h3>{{p.species if p.species else ('No bird' if p.is_bird is sameas false else 'Awaiting analysis')}}</h3>
+              <dl class="kv">
+                <dt>Device</dt><dd>{{p.device_id}}</dd>
+                <dt>Date</dt><dd>{{p.created_at_fmt}}</dd>
+                <dt>Confidence</dt><dd>{{p.confidence_fmt}}</dd>
+                <dt>Battery</dt><dd>{{'%.3f V'|format(p.battery_voltage) if p.battery_voltage is not none else '—'}}</dd>
+                <dt>Battery current</dt><dd>{{'%.1f mA'|format(p.battery_current_ma) if p.battery_current_ma is not none else '—'}}</dd>
+              </dl>
+              {% if p.notes %}<div class="note">{{p.notes}}</div>{% endif %}
+            </div>
+          </article>
+        {% else %}<div class="card empty">No photos match these filters.</div>{% endfor %}
+      </div>
+      {% if total_pages>1 %}<div class="pagination">{% for n in range(1,total_pages+1) if n==1 or n==total_pages or (n>=page_nr-2 and n<=page_nr+2) %}<a class="{{'current' if n==page_nr else ''}}" href="/?page=archive&device={{selected_device}}&month={{selected_month}}&bird={{bird_filter}}&species={{species_filter|urlencode}}&p={{n}}">{{n}}</a>{% endfor %}</div>{% endif %}
+
+    {% elif selected_page=='scoreboard' %}
+      {% if insights.collection %}
+      <div class="section-head"><h2>Species Collection</h2><p>Your personal Birdwatch field guide</p></div>
+      <div class="bw-collection section">{% for x in insights.collection %}<article class="card card-pad bw-species-card"><img class="bw-photo-open" tabindex="0" role="button" data-bw-photo
+  data-photo-url="/media/{{x.best_photo}}" data-photo-title="{{x.species|e}}"
+  data-photo-meta="{{('First seen ' ~ x.first_seen.strftime('%d-%m-%Y') ~ ' · Last seen ' ~ x.last_seen.strftime('%d-%m-%Y') ~ ' · Best ' ~ ('%.1f%%'|format((x.best_confidence or 0)*100)))|e}}"
+  src="/media/{{x.best_photo}}" alt="{{x.species|e}}"><h3>{{x.species}}</h3><div class="bw-mini">First seen {{x.first_seen.strftime('%d-%m-%Y')}} · Last seen {{x.last_seen.strftime('%d-%m-%Y')}}</div><div style="margin-top:8px"><b>{{x.sightings}}</b> sightings · best {{'%.1f%%'|format((x.best_confidence or 0)*100)}}</div></article>{% endfor %}</div>
+      {% endif %}
+      <div class="grid grid-2 bw-species-followup">
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">All observations</div><h2 class="card-title">Species ranking</h2></div><span class="chip">{{scoreboard|length}} species</span></div><div class="list">{% for r in scoreboard %}<div class="list-row"><span class="list-main">{{r.species}}</span><span class="list-side">{{r.total}} sighting{{'' if r.total==1 else 's'}}</span></div>{% else %}<div class="empty">No identified species yet.</div>{% endfor %}</div></div>
+        <div class="card card-pad"><div class="card-head"><div><div class="card-kicker">Least observed first</div><h2 class="card-title">Rare observations</h2></div></div><div class="list">{% for r in rarest %}<div class="list-row"><span class="list-main">{{r.species}}</span><span class="list-side">{{r.total}} sighting{{'' if r.total==1 else 's'}}</span></div>{% else %}<div class="empty">No identified species yet.</div>{% endfor %}</div></div>
+      </div>
+
+    {% elif selected_page=='energy' %}
+      {% if solar %}
+      <div class="bw-feature-grid">
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Energy into battery*</span><b>{{'%.2f'|format(solar.charge_wh)}} Wh</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Energy from battery*</span><b>{{'%.2f'|format(solar.consume_wh)}} Wh</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Net energy*</span><b>{{'%+.2f'|format(solar.net_wh)}} Wh</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Peak charging</span><b>{{'%.0f'|format(solar.peak_mw)}} mW</b></div>
+        <div class="card bw-feature-stat bw-copper"><span class="bw-mini">Battery range</span><b>{{'%.2f'|format(solar.min_v or 0)}}–{{'%.2f'|format(solar.max_v or 0)}} V</b></div>
+      </div><div class="bw-mini">*Estimated from intermittent ESP wake telemetry, not a continuous coulomb counter.</div>
+      {% endif %}
+      {% if selected_device=='all' %}<div class="card empty">Select a single Birdwatch device above to view battery voltage, net battery current and power history.</div>{% else %}
+        {% set st=(statuses|selectattr('device_id','equalto',selected_device)|list|first) %}
+        {% if st %}<div class="grid grid-4"><div class="card stat"><div class="stat-label">Battery voltage</div><div class="stat-value">{{st.battery_voltage}}</div><div class="stat-sub">{{st.battery_percent}}</div></div><div class="card stat"><div class="stat-label">Net battery current</div><div class="stat-value">{{st.battery_current_ma}}</div><div class="stat-sub">Positive = charging</div></div><div class="card stat"><div class="stat-label">Battery power</div><div class="stat-value" style="font-size:20px">{{st.battery_power_display}}</div><div class="stat-sub">Positive = charging · Negative = discharging</div></div><div class="card stat"><div class="stat-label">Charge state</div><div class="stat-value" style="font-size:20px">{{st.charge_state|title}}</div><div class="stat-sub">Last seen {{st.last_seen}}</div></div></div>{% endif %}
+        <div class="section"><div class="section-head"><h2>Battery voltage</h2></div><div class="card chart-wrap"><canvas id="voltageChart"></canvas></div></div>
+        <div class="section grid grid-2"><div><div class="section-head"><h2>Net battery current</h2><p>Above zero = charging, below zero = discharging</p></div><div class="card chart-wrap"><canvas id="currentChart"></canvas></div></div><div><div class="section-head"><h2>Battery power</h2><p>Charging and discharging are shown separately</p></div><div class="card chart-wrap"><canvas id="powerChart"></canvas></div></div></div>
+      {% endif %}
+
+    {% elif selected_page=='devices' %}
+      <div class="grid grid-2">
+        {% for s in statuses %}
+          <article class="card card-pad device-card">
+            <div class="card-head"><div><div class="device-name">{{s.display_name}}</div><div class="device-id">{{s.device_id}}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="badge {{'ok' if s.is_online else 'offline'}}"><span class="status-dot {{'online' if s.is_online else 'offline'}}"></span>{{'Online' if s.is_online else 'Offline'}}</span><span class="badge {{'warn' if s.is_survival else 'ok'}}">{{s.power_mode}}</span></div></div>
+            <div class="device-stats"><div class="device-stat"><div class="l">Battery</div><div class="v">{{s.battery_voltage}}</div><div class="stat-sub">{{s.battery_percent}}</div></div><div class="device-stat"><div class="l">Battery power</div><div class="v" style="font-size:14px">{{s.battery_power_display}}</div><div class="stat-sub">{{s.battery_current_ma}}</div></div></div>
+            <dl class="kv"><dt>Firmware</dt><dd>{{s.firmware_version}}</dd><dt>RSSI</dt><dd>{{s.rssi}}</dd><dt>ESP temperature</dt><dd>{{s.esp_temp_c}}</dd><dt>Wake reason</dt><dd>{{s.wake_reason}}</dd><dt>Last seen</dt><dd>{{s.last_seen}}</dd></dl>
+            <form method="post" action="/device/{{s.device_id}}/rename" class="archive-toolbar" style="margin-top:14px;margin-bottom:0"><div class="control" style="flex:1"><label>Display name</label><input name="display_name" value="{{s.display_name}}" style="width:100%"></div><button type="submit">Save</button></form>
+          </article>
+        {% else %}<div class="card empty">No Birdwatch devices have registered yet.</div>{% endfor %}
+      </div>
+
+    {% elif selected_page=='settings' %}
+      <form method="post" action="/settings">
+        <div class="bw-settings-grid">
+          <div class="bw-settings-column">
+          <section class="card settings-card"><h2>PostgreSQL</h2><p>Database connection settings are stored in <code>/config/birdwatch.json</code>, so they remain editable even when PostgreSQL is offline.</p><div class="form-grid"><div class="control"><label>Host</label><input name="db_host" value="{{settings.database.host}}"></div><div class="control"><label>Port</label><input name="db_port" type="number" value="{{settings.database.port}}"></div><div class="control"><label>Database</label><input name="db_name" value="{{settings.database.name}}"></div><div class="control"><label>User</label><input name="db_user" value="{{settings.database.user}}"></div><div class="control full"><label>Password</label><input name="db_password" type="password" placeholder="Leave blank to keep the current password"></div></div></section>
+
+          <section class="card settings-card"><h2>AI models</h2><p>YOLO first locates a bird. The species model then classifies the bird crop returned by that detector.</p><div class="form-grid"><div class="control full"><label>YOLO model</label><input name="yolo_model" value="{{settings.analyzer.yolo_model}}"></div><div class="control"><label>YOLO confidence</label><input name="yolo_confidence" type="number" step="0.01" min="0" max="1" value="{{settings.analyzer.yolo_confidence}}"></div><div class="control"><label>Poll interval (seconds)</label><input name="poll_interval" type="number" min="1" value="{{settings.analyzer.poll_interval}}"></div><div class="control full"><label>Species model</label><input name="species_model" value="{{settings.analyzer.species_model}}"></div><div class="control"><label>Model type</label><select name="species_model_type"><option value="birder" selected>Birder</option></select></div><div class="control"><label>Species confidence</label><input name="species_confidence" type="number" step="0.01" min="0" max="1" value="{{settings.analyzer.species_confidence}}"></div><div class="full toggle-row"><input type="checkbox" name="classify_full" {{'checked' if settings.analyzer.classify_full_image_if_no_crop else ''}}><div><div class="toggle-title">Classify the full image when YOLO finds no bird</div><div class="toggle-help">Normally, no YOLO bird detection means the photo is marked as “Bird: No”. When enabled, Birdwatch gives the entire image one additional species-classification attempt. This can recover missed detections, but may also increase false positives.</div></div></div></div></section>
+
+          <section class="card settings-card"><h2>Weather correlation</h2>
+            <p>Use a city/place name <strong>or</strong> exact coordinates. If both are filled in, latitude/longitude take priority.</p>
+            <div class="form-grid">
+              <div class="full toggle-row"><input type="checkbox" name="weather_enabled" {{'checked' if feature_settings.weather_enabled|default(false) else ''}}><div><div class="toggle-title">Enable weather correlation</div></div></div>
+              <div class="control full"><label>Location</label><input name="weather_location" value="{{feature_settings.weather_location|default('')}}" placeholder="e.g. Enschede, Netherlands"><div class="help">Easiest: enter your city/place and leave latitude and longitude empty.</div></div>
+              <div class="control"><label>Latitude (optional)</label><input name="weather_latitude" value="{{feature_settings.weather_latitude|default('')}}" placeholder="52.2215"></div>
+              <div class="control"><label>Longitude (optional)</label><input name="weather_longitude" value="{{feature_settings.weather_longitude|default('')}}" placeholder="6.8937"></div>
+              <div class="control full"><label>Timezone</label>
+                {% set tz=feature_settings.weather_timezone|default('auto') %}
+                <select name="weather_timezone">
+                  <option value="auto" {{'selected' if tz=='auto' else ''}}>Automatic from location</option>
+                  <option value="Europe/Amsterdam" {{'selected' if tz=='Europe/Amsterdam' else ''}}>Europe/Amsterdam</option>
+                  <option value="Europe/Brussels" {{'selected' if tz=='Europe/Brussels' else ''}}>Europe/Brussels</option>
+                  <option value="Europe/Berlin" {{'selected' if tz=='Europe/Berlin' else ''}}>Europe/Berlin</option>
+                  <option value="Europe/Paris" {{'selected' if tz=='Europe/Paris' else ''}}>Europe/Paris</option>
+                  <option value="Europe/London" {{'selected' if tz=='Europe/London' else ''}}>Europe/London</option>
+                  <option value="Europe/Madrid" {{'selected' if tz=='Europe/Madrid' else ''}}>Europe/Madrid</option>
+                  <option value="Europe/Rome" {{'selected' if tz=='Europe/Rome' else ''}}>Europe/Rome</option>
+                  <option value="UTC" {{'selected' if tz=='UTC' else ''}}>UTC</option>
+                </select>
+                <div class="help">Automatic is recommended.</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card settings-card"><h2>Home Assistant Integration</h2><p>Use the native Birdwatch custom integration in <strong>Settings → Devices & services</strong>. It discovers all Birdwatch devices, sensors and latest-photo cameras automatically.</p><div class="form-grid"><div class="full toggle-row"><input type="checkbox" name="ha_enabled" {{'checked' if settings.home_assistant.enabled else ''}}><div><div class="toggle-title">Enable Home Assistant API</div><div class="toggle-help">Required by the native integration. API requests are authenticated with the key below.</div></div></div><div class="control full"><label>API key</label><input id="haApiKey" name="ha_api_key" type="text" value="{{settings.home_assistant.api_key|e}}" autocomplete="off"><div class="toggle-help">Copy this key into the Birdwatch integration in Home Assistant. Changing it requires reconfiguring Home Assistant.</div></div><div class="control"><label>Recent images</label><input name="ha_latest_images" type="number" min="1" max="50" value="{{settings.home_assistant.latest_images}}"></div></div></section>
+          </div>
+          <div class="bw-settings-column">
+          <section class="card settings-card"><h2>Storage & interface</h2><p>The container path must match a writable Docker bind mount. The host-side path itself is configured in Docker Compose.</p><div class="form-grid"><div class="control full"><label>Photo storage path</label><input name="photo_path" value="{{settings.storage.photo_path}}"></div><div class="control full"><label>Interface title</label><input name="web_title" value="{{settings.web.title}}"></div><div class="control"><label>Default history (days)</label><input name="history_days" type="number" min="1" value="{{settings.web.history_days}}"></div><div class="control"><label>Archive items per page</label><input name="per_page" type="number" min="10" max="500" value="{{settings.web.per_page}}"></div></div></section>
+
+          <section class="card settings-card"><h2>Visits & AI review</h2><p>Detections close together are grouped into one visit.</p><div class="form-grid"><div class="control"><label>Visit grouping gap (seconds)</label><input name="visit_gap_seconds" type="number" min="1" value="{{feature_settings.visit_gap_seconds|default(45)}}"></div><div class="control"><label>Review below confidence</label><input name="lowconfidence_threshold" type="number" min="0" max="1" step="0.01" value="{{feature_settings.lowconfidence_threshold|default(0.75)}}"></div></div></section>
+
+          <section class="card settings-card"><h2>Storage housekeeping</h2><p>Configure retention rules. 0 means keep forever.</p><div class="form-grid"><div class="control"><label>Keep non-bird photos (days)</label><input name="retention_nonbird_days" type="number" min="0" value="{{feature_settings.retention_nonbird_days|default(30)}}"></div><div class="control"><label>Keep low-confidence photos (days)</label><input name="retention_lowconfidence_days" type="number" min="0" value="{{feature_settings.retention_lowconfidence_days|default(90)}}"></div></div></section>
+          </div>
+        </div>
+        <div class="settings-actions"><button type="submit">Save all settings</button></div>
+      </form>
+      <div class="settings-actions"><form method="post" action="/settings/test-db"><button class="btn secondary" type="submit">Test database connection</button></form><form method="post" action="/settings/init-db"><button class="btn secondary" type="submit">Initialize / verify schema</button></form></div>
+    {% endif %}
+
+    <footer>Birdwatch {{app_version}}</footer>
+  </main>
+</div>
+<script>
+const charts={{ charts|tojson }};
+const energy={{ energy|tojson }};
+Chart.defaults.color='#8ea397';
+Chart.defaults.borderColor='rgba(221,255,231,.08)';
+function options(title, zero=true){return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:8,boxHeight:8,usePointStyle:true,padding:18}},title:{display:!!title,text:title,color:'#edf7ef',font:{size:12,weight:'600'}}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:12}},y:{beginAtZero:zero,grid:{color:'rgba(221,255,231,.06)'}}}}}
+function line(id,labels,sets,title,zero=true){const el=document.getElementById(id);if(!el)return;new Chart(el,{type:'line',data:{labels,datasets:sets.map((s,i)=>({label:s.label,data:s.data,tension:.32,pointRadius:0,pointHoverRadius:3,borderWidth:2,fill:false}))},options:options(title,zero)})}
+if(charts.all_per_day){line('dailyChart',charts.all_per_day.labels,[{label:'All detections',data:charts.all_per_day.values},{label:'Bird: Yes',data:charts.bird_per_day.values},{label:'Species identified',data:charts.species_per_day.values}],null,true)}
+if(energy.labels){
+  line('voltageChart',energy.labels,[{label:'Battery voltage (V)',data:energy.voltage}],null,false);
+  const currentEl=document.getElementById('currentChart');
+  if(currentEl){
+    const chargingCurrent=energy.current.map(v=>v!==null&&v>0?v:null);
+    const dischargingCurrent=energy.current.map(v=>v!==null&&v<0?v:null);
+    new Chart(currentEl,{type:'line',data:{labels:energy.labels,datasets:[
+      {label:'Charging (mA)',data:chargingCurrent,borderColor:'#8ce99a',backgroundColor:'rgba(140,233,154,.12)',spanGaps:true,tension:.28,pointRadius:0,pointHoverRadius:3,borderWidth:2,fill:false},
+      {label:'Discharging (mA)',data:dischargingCurrent,borderColor:'#ff8585',backgroundColor:'rgba(255,133,133,.12)',spanGaps:true,tension:.28,pointRadius:0,pointHoverRadius:3,borderWidth:2,fill:false}
+    ]},options:options(null,false)});
+  }
+  const powerEl=document.getElementById('powerChart');
+  if(powerEl){
+    const charging=energy.power.map(v=>v!==null&&v>0?v:null);
+    const discharging=energy.power.map(v=>v!==null&&v<0?v:null);
+    new Chart(powerEl,{type:'line',data:{labels:energy.labels,datasets:[
+      {label:'Charging (mW)',data:charging,borderColor:'#8ce99a',backgroundColor:'rgba(140,233,154,.12)',spanGaps:true,tension:.28,pointRadius:0,pointHoverRadius:3,borderWidth:2,fill:false},
+      {label:'Discharging (mW)',data:discharging,borderColor:'#ff8585',backgroundColor:'rgba(255,133,133,.12)',spanGaps:true,tension:.28,pointRadius:0,pointHoverRadius:3,borderWidth:2,fill:false}
+    ]},options:options(null,false)});
+  }
+}
+// Birdwatch-wide photo viewer
+(() => {
+  const lightbox = document.getElementById('bwLightbox');
+  if (!lightbox) return;
+
+  const items = [...document.querySelectorAll('[data-bw-photo]')];
+  if (!items.length) return;
+
+  const image = document.getElementById('bwLightboxImage');
+  const title = document.getElementById('bwLightboxTitle');
+  const meta = document.getElementById('bwLightboxMeta');
+  const closeBtn = lightbox.querySelector('.bw-lightbox-close');
+  const prev = lightbox.querySelector('.bw-lightbox-prev');
+  const next = lightbox.querySelector('.bw-lightbox-next');
+  let current = 0;
+  let lastFocus = null;
+
+  function show(index) {
+    if (!items.length) return;
+    current = (index + items.length) % items.length;
+    const item = items[current];
+    image.src = item.dataset.photoUrl || item.getAttribute('src') || '';
+    image.alt = item.dataset.photoTitle || item.getAttribute('alt') || 'Birdwatch photo';
+    title.textContent = item.dataset.photoTitle || 'Birdwatch photo';
+    meta.textContent = item.dataset.photoMeta || '';
+    prev.hidden = next.hidden = items.length < 2;
+  }
+
+  function open(index, source) {
+    lastFocus = source || document.activeElement;
+    show(index);
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('bw-lightbox-open');
+    closeBtn.focus();
+  }
+
+  function close() {
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('bw-lightbox-open');
+    image.src = '';
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  items.forEach((item, index) => {
+    item.addEventListener('click', () => open(index, item));
+    if (item.tagName !== 'BUTTON') {
+      item.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open(index, item);
+        }
+      });
+    }
+  });
+
+  closeBtn.addEventListener('click', close);
+  prev.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) close(); });
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(current - 1);
+    else if (e.key === 'ArrowRight') show(current + 1);
+  });
+})();
+
+</script>
+</body>
+</html>

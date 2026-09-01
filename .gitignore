@@ -1,0 +1,25 @@
+# Birdwatch runtime data
+config/
+storage/
+model-cache/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Arduino build output
+build/
+*.bin
+*.elf
+*.map
+
+# Local secrets / Docker Compose overrides
+.env

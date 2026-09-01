@@ -1,0 +1,9 @@
+{
+  "domain": "birdwatch",
+  "name": "Birdwatch",
+  "version": "1.0.0",
+  "config_flow": true,
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "requirements": []
+}
