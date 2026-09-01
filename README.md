@@ -360,3 +360,16 @@ Birdwatch uses a dual noncommercial licensing model:
 - **Content & hardware design** — documentation, wiring diagrams, renders, logo and published 3D-design files: [CC BY-NC-SA 4.0](LICENSE-CONTENT). Reuse and adaptations are permitted for noncommercial purposes with attribution and ShareAlike.
 
 Third-party libraries, AI models and other dependencies remain subject to their own licenses. If you want to use Birdwatch commercially, contact the project owner for separate permission/licensing.
+
+## ☕ Support Birdwatch
+
+Birdwatch is a hobby project developed and maintained in my spare time.
+
+If you enjoy Birdwatch, built one yourself, or simply want to support future
+development, you can buy me a coffee. ☕🐦
+
+<a href="https://buymeacoffee.com/danielson187">
+  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
+       alt="Buy Me A Coffee"
+       height="50">
+</a>
