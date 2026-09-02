@@ -361,6 +361,18 @@ Birdwatch uses a dual noncommercial licensing model:
 
 Third-party libraries, AI models and other dependencies remain subject to their own licenses. If you want to use Birdwatch commercially, contact the project owner for separate permission/licensing.
 
+<h2>❤️ Support BirdWatch</h2>
+
+<p>
+BirdWatch is a hobby project developed and maintained in my spare time.
+If you enjoy the project and would like to support future development,
+testing and improvements, a donation is greatly appreciated. 🐦☀️
+</p>
+
+<a href="https://www.paypal.com/donate?business=N7E262B9T2C3W&no_recurring=0&item_name=%F0%9F%90%A6%20Enjoy%20BirdWatch%3F%20Your%20donation%20helps%20support%20future%20development%2C%20testing%20and%20improvements.%20Thank%20you%21%20%F0%9F%90%A6%E2%98%80%EF%B8%8F&currency_code=EUR">
+  <img src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"
+       alt="Donate with PayPal">
+</a>
   <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
        alt="Buy Me A Coffee"
        height="50">
