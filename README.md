@@ -373,7 +373,3 @@ testing and improvements, a donation is greatly appreciated. 🐦☀️
   <img src="https://www.paypalobjects.com/en_US/i/btn/btn_donate_LG.gif"
        alt="Donate with PayPal">
 </a>
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
-       alt="Buy Me A Coffee"
-       height="50">
-</a>
