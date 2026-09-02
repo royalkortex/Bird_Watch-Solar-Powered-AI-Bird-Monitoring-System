@@ -238,11 +238,13 @@ docker compose -f docker-compose.external-db.yml up -d --build
 
 `BIRDWATCH_DB_HOST` may be an IP address, DNS hostname, or a PostgreSQL container/network alias **if that name is resolvable from the Birdwatch container**. If your existing PostgreSQL runs in Docker, make sure Birdwatch can reach its published PostgreSQL port or attach Birdwatch to an appropriate shared Docker network for your environment.
 
-> **Existing Birdwatch users:** keep your existing `/config/birdwatch.json`, photo storage and database volumes/bind mounts. Database environment variables are bootstrap defaults when Birdwatch creates a new configuration file; existing settings are preserved.
+> If you already have Birdwatch configuration, photo storage or database data from an earlier setup, keep the existing `/config/birdwatch.json`, storage and database volumes/bind mounts. Database environment variables are used as bootstrap defaults only when Birdwatch creates a new configuration file.
 
 ### Database outage behaviour
 
-A temporary database outage no longer causes the Birdwatch web interface itself to crash. The UI remains available and shows a **Database unavailable** warning so you can open Settings, test the connection and correct the configuration. Upload/analyzer database operations will resume when PostgreSQL is reachable again.
+If the PostgreSQL database is temporarily unavailable, the Birdwatch web interface remains accessible and displays a **Database unavailable** warning. This allows you to open Settings, test the database connection and correct the configuration.
+
+Upload and analyzer database operations resume automatically when PostgreSQL becomes reachable again.
 
 ### Check server health
 
